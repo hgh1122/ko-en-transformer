@@ -28,6 +28,12 @@ pip install -r requirements.txt
 python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())"
 ```
 
+**데이터 준비 (양쪽 공통)**
+```bash
+hf auth login            # 데이터셋 페이지에서 이용 동의 후, Read 토큰으로 로그인 (huggingface_hub 2.x 명령)
+python prepare_data.py
+```
+
 ## 파일 구성
 | 파일 | 역할 | 보고서 항목 |
 |---|---|---|
