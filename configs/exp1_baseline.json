@@ -6,7 +6,7 @@
   "d_ff": 512,
   "dropout": 0.0,
   "batch_size": 128,
-  "lr": 0.003,
+  "lr": 0.001,
   "epochs": 30,
   "seed": 42
 }
