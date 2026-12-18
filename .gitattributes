@@ -1,0 +1,2 @@
+# 줄바꿈을 LF로 통일 (Windows PC와 리눅스 서버에서 같은 파일 사용)
+* text=auto eol=lf
