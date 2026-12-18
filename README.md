@@ -7,6 +7,27 @@ AIHub 한-영 말뭉치를 이용한 Transformer 기반 한→영 기계번역
 - 데이터: [nayohan/aihub-en-ko-translation-12m](https://huggingface.co/datasets/nayohan/aihub-en-ko-translation-12m)
 - 평가 지표: BLEU (sacrebleu)
 
+## 환경 설정 (컴퓨터마다 한 번)
+GPU용 PyTorch는 CUDA 버전에 맞춰 따로 설치합니다. 정확한 명령은 https://pytorch.org/get-started/locally/ 에서 확인.
+
+**Windows (개인 PC, RTX 3080)** — PowerShell
+```powershell
+py -3 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+**Linux (연구실 서버, RTX 5090)**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())"
+```
+
 ## 파일 구성
 | 파일 | 역할 | 보고서 항목 |
 |---|---|---|
