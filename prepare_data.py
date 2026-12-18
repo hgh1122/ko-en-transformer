@@ -3,63 +3,132 @@ prepare_data.py - 공통 전처리 (모든 실험에서 한 번만 실행)
 보고서: (2) 데이터 전처리
 
 할 일
-  1. 데이터셋 불러오기 (전체에서 seed 고정 무작위 추출)      [완료]
-  2. 정제                                                    [TODO: 기준 결정 후]
-  3. 길이 분포 기록 -> 길이 제한 결정 -> 필터                 [TODO: 히스토그램 확인 후]
-  4. val / test 고정, train 30만 + 부분집합(10만, 20만) 저장  [완료]
-  5. train(30만) 데이터로만 문자 사전 만들기 (모든 실험 공통) [완료]
+  1. 데이터셋 불러오기 (전체에서 seed 고정 무작위 추출)
+  2. 기본 정제 (NFC 정규화, 1글자 이하·언어 섞임·중복 제거)
+  3. 길이 분포 기록 -> 언어별 p95(글자 수)로 길이 제한
+  4. val / test 고정, train 30만 저장
+  5. train 데이터로만 문자 사전 만들기
 
 출력
-  data/         : train_100k.tsv, train_200k.tsv, train_300k.tsv, val.tsv, test.tsv,
-                  vocab_ko.json, vocab_en.json
-  results/data/ : stats.json
+  data/         : train.tsv, val.tsv, test.tsv, vocab_ko.json, vocab_en.json
+  results/data/ : length_hist.png, stats.json
 """
 import os
+import re
 import json
 import random
+import unicodedata
 from collections import Counter
 
+import matplotlib
+matplotlib.use("Agg")                  # 화면 없는 서버에서도 그래프 저장
+import matplotlib.pyplot as plt
 from datasets import load_dataset
 
 # ===================== 설정 =====================
 SEED = 42
 N_RAW = 400_000                        # 정제·필터로 줄어들 것을 감안해 넉넉히 추출
-N_VAL, N_TEST = 5_000, 5_000
-TRAIN_SIZES = [100_000, 200_000, 300_000]   # 데이터 양 비교 실험 (작은 셋 = 큰 셋의 앞부분)
+N_TRAIN, N_VAL, N_TEST = 300_000, 5_000, 5_000
+LENGTH_PERCENTILE = 95                 # 언어별 이 백분위 길이까지만 사용
 DATA_DIR = "data"
 RES_DIR = os.path.join("results", "data")
 SPECIALS = ["<pad>", "<unk>", "<bos>", "<eos>"]   # PAD=0, UNK=1, BOS=2, EOS=3 (Practice 7과 같은 순서)
 
+HANGUL = re.compile(r"[가-힣]")
+LATIN = re.compile(r"[A-Za-z]")
+
 
 # ---------- 1. 불러오기 ----------
+def detect_columns(row):
+    """첫 행에서 한글이 있는 열 = ko, 영문만 있는 열 = en"""
+    ko_col = en_col = None
+    for k, v in row.items():
+        if not isinstance(v, str):
+            continue
+        if HANGUL.search(v) and ko_col is None:
+            ko_col = k
+        elif LATIN.search(v) and en_col is None:
+            en_col = k
+    if ko_col is None or en_col is None:
+        raise ValueError(f"한국어/영어 열을 찾지 못함: {row}")
+    return ko_col, en_col
+
+
 def load_raw():
     ds = load_dataset("nayohan/aihub-en-ko-translation-12m", split="train")
-    print("전체 문장 수:", len(ds), "/ 열:", ds.column_names)
-    print("첫 행:", ds[0])
-    ko_col, en_col = "ko", "en"        # TODO: 위 출력에서 실제 열 이름 확인 후 맞추기
+    ko_col, en_col = detect_columns(ds[0])
+    print(f"전체 {len(ds):,}쌍 / 열 {ds.column_names} -> ko='{ko_col}', en='{en_col}'")
     ds = ds.shuffle(seed=SEED).select(range(N_RAW))
     return list(zip(ds[ko_col], ds[en_col]))     # [(ko, en), ...]
 
 
-# ---------- 2. 정제 (TODO) ----------
+# ---------- 2. 기본 정제 ----------
+def normalize(s):
+    s = unicodedata.normalize("NFC", s or "")    # 분해된 한글(ㅎ+ㅏ+ㄴ) -> 완성형(한), Practice 7 15쪽
+    s = re.sub(r"\s+", " ", s).strip()          # 탭·줄바꿈·연속 공백 -> 공백 하나 (tsv 저장용)
+    return s
+
+
 def clean(pairs):
-    return pairs, {}
+    out, seen, drop = [], set(), Counter()
+    for ko, en in pairs:
+        ko, en = normalize(ko), normalize(en)
+        if len(ko) <= 1 or len(en) <= 1:
+            drop["too_short"] += 1
+        elif not HANGUL.search(ko) or HANGUL.search(en):
+            drop["mixed_language"] += 1          # ko에 한글이 없거나 en에 한글이 섞임
+        elif (ko, en) in seen:
+            drop["duplicate"] += 1
+        else:
+            seen.add((ko, en))
+            out.append((ko, en))
+    return out, dict(drop)
 
 
-# ---------- 3. 길이 필터 (TODO) ----------
+# ---------- 3. 길이 분포 + 필터 ----------
+def percentile(xs, p):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(len(xs) * p / 100))]
+
+
 def length_filter(pairs):
-    return pairs
+    ko_len = [len(ko) for ko, _ in pairs]
+    en_len = [len(en) for _, en in pairs]
+    max_ko = percentile(ko_len, LENGTH_PERCENTILE)
+    max_en = percentile(en_len, LENGTH_PERCENTILE)
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+    for ax, name, lens, cut in [(axes[0], "Korean", ko_len, max_ko),
+                                (axes[1], "English", en_len, max_en)]:
+        ax.hist(lens, bins=range(0, percentile(lens, 99) + 2), color="#4a7ab5")
+        ax.axvline(cut, color="#d1495b", linestyle="--", label=f"p{LENGTH_PERCENTILE} = {cut}")
+        ax.set_title(f"{name} sentence length")
+        ax.set_xlabel("characters")
+        ax.set_ylabel("count")
+        ax.legend()
+    fig.tight_layout()
+    fig.savefig(os.path.join(RES_DIR, "length_hist.png"), dpi=120)
+    plt.close(fig)
+
+    kept = [(ko, en) for ko, en in pairs if len(ko) <= max_ko and len(en) <= max_en]
+    info = {
+        "max_ko_chars": max_ko,
+        "max_en_chars": max_en,
+        "ko_mean": round(sum(ko_len) / len(ko_len), 1),
+        "en_mean": round(sum(en_len) / len(en_len), 1),
+    }
+    return kept, info
 
 
 # ---------- 4. 분할 ----------
 def split(pairs):
-    need = N_VAL + N_TEST + max(TRAIN_SIZES)
+    need = N_VAL + N_TEST + N_TRAIN
     if len(pairs) < need:
-        raise ValueError(f"남은 문장 {len(pairs)}개 < 필요 {need}개 -> N_RAW를 늘리세요")
+        raise ValueError(f"남은 문장 {len(pairs):,}개 < 필요 {need:,}개 -> N_RAW를 늘리세요")
     random.Random(SEED).shuffle(pairs)
     val = pairs[:N_VAL]
     test = pairs[N_VAL:N_VAL + N_TEST]
-    train = pairs[N_VAL + N_TEST:need]           # 30만
+    train = pairs[N_VAL + N_TEST:need]
     return train, val, test
 
 
@@ -95,15 +164,14 @@ def main():
     stats["n_after_clean"] = len(cleaned)
     stats["dropped_clean"] = drop
 
-    filtered = length_filter(cleaned)
+    filtered, length_info = length_filter(cleaned)
+    stats["length"] = length_info
     stats["n_after_length_filter"] = len(filtered)
 
     train, val, test = split(filtered)
-    save_tsv(val, os.path.join(DATA_DIR, "val.tsv"))
-    save_tsv(test, os.path.join(DATA_DIR, "test.tsv"))
-    for n in TRAIN_SIZES:
-        save_tsv(train[:n], os.path.join(DATA_DIR, f"train_{n // 1000}k.tsv"))
-    stats["split"] = {"train": TRAIN_SIZES, "val": len(val), "test": len(test)}
+    for name, pairs in [("train", train), ("val", val), ("test", test)]:
+        save_tsv(pairs, os.path.join(DATA_DIR, f"{name}.tsv"))
+    stats["split"] = {"train": len(train), "val": len(val), "test": len(test)}
 
     for lang, idx in [("ko", 0), ("en", 1)]:
         vocab = build_vocab(p[idx] for p in train)
@@ -118,6 +186,9 @@ def main():
     with open(os.path.join(RES_DIR, "stats.json"), "w", encoding="utf-8") as f:
         json.dump(stats, f, ensure_ascii=False, indent=2)
     print(json.dumps(stats, ensure_ascii=False, indent=2))
+    print("\n예시:")
+    for ko, en in train[:3]:
+        print(f"  {ko}  ->  {en}")
 
 
 if __name__ == "__main__":
