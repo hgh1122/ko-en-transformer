@@ -1,0 +1,11 @@
+group	ko	ref	hyp	sentence_bleu
+best	이거 좋아.	This is good.	This is good.	100.0
+best	저는 파티오 제품을 소개하려고 합니다.	I would like to introduce a patio product.	I would like to introduce a patio product.	100.0
+best	이 제품은 폭이 좁은 얼굴에 적합합니다.	This product is suitable for narrow faces.	This product is suitable for narrow faces.	100.0
+best	그냥 몰라.	I just don't know.	I just don't know.	100.0
+best	저는 바디로션 제품을 소개하려고 합니다.	I would like to introduce a body lotion product.	I would like to introduce a body lotion product.	100.0
+worst	배터리 전기 자동차는 방전 주기가 더 짧습니다.	While battery-electric cars has smaller discharge cycles	The battery electric car is shorter shorter.	0.0
+worst	이야.	Wow!	Whoa.	0.0
+worst	언니...	Ji-hyo…	Hey...	0.0
+worst	신나서 그래!	I'm so excited.	So the good!	0.0
+worst	이만 가 보겠습니다. 안녕히 계세요.	Goodbye for now, and have a good day, sir!	Let's go this one of this problem.	0.0

@@ -1,0 +1,11 @@
+group	ko	ref	hyp	sentence_bleu
+best	>같이 가보자~	>Let's go together~	>Let's go together~	100.0
+best	>사랑.	>Love.	>Love.	100.0
+best	너무 감사드립니다.	Thank you so much.	Thank you so much.	100.0
+best	>아, 아니야, 아니야.	>Oh, no, no.	>Oh, no, no.	100.0
+best	가봅시다.	Let's go.	Let's go.	100.0
+worst	펫샵이 있어요	I have a pet store	There are shop shop shop?	0.0
+worst	안녕히 계세요	Goodbye sir	Hi, I'm the glocal of the goodbye.	0.0
+worst	배터리 전기 자동차는 방전 주기가 더 짧습니다.	While battery-electric cars has smaller discharge cycles	The battery electric car is shorter short previous shorter.	0.0
+worst	BBB2 회사의 설립자이시죠?	I see that you are the founder of the BBB2 company.	You're at BBB2's company's separating facilities, right?	0.0
+worst	언니...	Ji-hyo…	So...	0.0

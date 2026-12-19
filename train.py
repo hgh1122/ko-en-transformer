@@ -18,6 +18,7 @@ train.py - 학습
   results/<name>/steps.csv, step_loss.png : --max_steps 확인용
 """
 import os
+import sys
 import csv
 import json
 import time
@@ -28,6 +29,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from torch.nn.utils.rnn import pad_sequence
+from tqdm import tqdm
 
 import matplotlib
 matplotlib.use("Agg")
@@ -156,7 +158,10 @@ def main():
         model.train()
         total, count = 0.0, 0
         epoch_start = time.perf_counter()
-        for src, dec_in, labels in train_loader:
+        # 진행 막대: 터미널에서만 표시 (nohup 로그 파일에는 epoch 요약 줄만 남김)
+        bar = tqdm(train_loader, desc=f"epoch {epoch}/{cfg['epochs']}", unit="step",
+                   disable=not sys.stderr.isatty(), dynamic_ncols=True, leave=False)
+        for src, dec_in, labels in bar:
             src, dec_in, labels = src.to(device), dec_in.to(device), labels.to(device)
             optimizer.zero_grad(set_to_none=True)                         # 기울기 초기화
             logits, _ = model(src, dec_in)                                # Forward  [B, T, V]
@@ -174,6 +179,8 @@ def main():
             total += loss.item() * n
             count += n
             step += 1
+            if step % 20 == 0:
+                bar.set_postfix(loss=f"{loss.item():.3f}")
 
             if args.max_steps:                                            # 학습률 확인 모드
                 step_log.append((step, loss.item()))
@@ -196,7 +203,10 @@ def main():
             torch.save({"model": model.state_dict(), "config": cfg, "epoch": epoch, "valid": valid},
                        os.path.join("checkpoints", f"{name}.pt"))
             mark = " <- 저장"
-        print(f"epoch={epoch:3d} train={total / count:.4f} valid={valid:.4f} ({elapsed:.0f}초){mark}")
+        done_time = time.perf_counter() - start
+        remain = done_time / epoch * (cfg["epochs"] - epoch)                  # 지금까지 epoch 평균으로 남은 시간 추정
+        print(f"epoch={epoch:3d}/{cfg['epochs']} ({epoch / cfg['epochs']:.0%}) train={total / count:.4f} "
+              f"valid={valid:.4f} ({elapsed:.0f}초, 남은 예상 {remain / 60:.0f}분){mark}", flush=True)
 
         with open(os.path.join(out_dir, "history.csv"), "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=["epoch", "train", "valid", "seconds"])

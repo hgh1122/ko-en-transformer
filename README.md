@@ -4,7 +4,7 @@
 AIHub 한-영 말뭉치를 이용한 Transformer 기반 한→영 기계번역
 
 - 작성자: 한건희 (Gunhee Han)
-- 데이터: [nayohan/aihub-en-ko-translation-12m](https://huggingface.co/datasets/nayohan/aihub-en-ko-translation-12m)
+- 데이터: [nayohan/025_daily_translation](https://huggingface.co/datasets/nayohan/025_daily_translation) — AIHub 일상생활 및 구어체 한-영 번역 병렬 말뭉치 (수업 지정 [통합본](https://huggingface.co/datasets/nayohan/aihub-en-ko-translation-12m)의 하위 데이터셋, 통합본은 접근이 막혀 사용하지 못함)
 - 평가 지표: BLEU (sacrebleu)
 
 ## 환경 설정 (컴퓨터마다 한 번)
@@ -30,7 +30,6 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available(), tor
 
 **데이터 준비 (양쪽 공통)**
 ```bash
-hf auth login            # 데이터셋 페이지에서 이용 동의 후, Read 토큰으로 로그인 (huggingface_hub 2.x 명령)
 python prepare_data.py
 ```
 

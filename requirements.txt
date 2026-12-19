@@ -2,3 +2,4 @@ torch
 datasets
 matplotlib
 sacrebleu
+tqdm

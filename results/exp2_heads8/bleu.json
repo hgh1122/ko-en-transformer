@@ -1,0 +1,14 @@
+{
+  "name": "exp2_heads8",
+  "heads": 8,
+  "params": 4496774,
+  "best_epoch": 29,
+  "valid_loss": 0.5915,
+  "bleu": 16.33,
+  "bleu_signature": "BLEU = 16.33 48.1/21.1/11.1/6.3 (BP = 1.000 ratio = 1.025 hyp_len = 57485 ref_len = 56092)",
+  "avg_len_hyp": 52.3,
+  "avg_len_ref": 52.5,
+  "exact_match": 0.0176,
+  "n_test": 5000,
+  "max_len": 128
+}

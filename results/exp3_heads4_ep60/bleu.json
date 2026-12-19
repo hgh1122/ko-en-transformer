@@ -1,0 +1,14 @@
+{
+  "name": "exp3_heads4_ep60",
+  "heads": 4,
+  "params": 4496774,
+  "best_epoch": 60,
+  "valid_loss": 0.5189,
+  "bleu": 20.13,
+  "bleu_signature": "BLEU = 20.13 52.3/25.6/14.4/8.5 (BP = 1.000 ratio = 1.022 hyp_len = 57327 ref_len = 56092)",
+  "avg_len_hyp": 52.2,
+  "avg_len_ref": 52.5,
+  "exact_match": 0.024,
+  "n_test": 5000,
+  "max_len": 128
+}

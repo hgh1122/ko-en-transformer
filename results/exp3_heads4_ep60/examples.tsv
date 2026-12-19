@@ -1,0 +1,11 @@
+group	ko	ref	hyp	sentence_bleu
+best	저희 웹사이트에서 사진을 보실 수 있습니다.	You can see the picture on our website.	You can see the picture on our website.	100.0
+best	당사의 바니시를 주문해 주셔서 감사합니다.	Thank you for ordering our varnish.	Thank you for ordering our varnish.	100.0
+best	오리지널 FFF 콘솔과 호환이 가능합니다.	It is compatible with original FFF consoles.	It is compatible with original FFF consoles.	100.0
+best	최대한 빨리 교환해 주세요.	Please exchange it as soon as possible.	Please exchange it as soon as possible.	100.0
+best	늘 저희 회사의 제품을 이용해 주셔서 감사합니다.	Thank you for always using our company's products.	Thank you for always using our company's products.	100.0
+worst	배터리 전기 자동차는 방전 주기가 더 짧습니다.	While battery-electric cars has smaller discharge cycles	The battery electric vehicle is shorter that in the electric vehicle.	0.0
+worst	언니...	Ji-hyo…	Sisten...	0.0
+worst	나를.	Me	I got it.	0.0
+worst	안녕히 계세요	Goodbye sir	Good evening to you.	0.0
+worst	> 취해서 나한테 형 이제는 소민이한테 그냥 내 심장이 시키는 대로 할 거라고.	> He was drunk and said, 'Ha-ha, I'm going to do what my heart tells me to do regarding So-min from now on.'	> I think it will now because So-min will just be hearted as it will be hearted.	1.8

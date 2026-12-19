@@ -46,7 +46,7 @@
 - Practice 7 Transformer(QA, 문자 단위): NFC·특수토큰 15, 학습 데이터로만 사전 16~17, Padding 20, Teacher forcing 23, 구조 24(d_model 96, 4 heads, FFN 192), 위치(학습형) 26, Padding/Causal mask 28, CE ignore_index 29, 학습 루프 30, train/valid loss 해석 32, argmax 생성·EOS 종료 33, Attention Map(4 head 평균, "인과적 설명의 증거는 아님") 36, 작은 실험 43(②head별 Map 비교, ③epoch 10 vs 200), Source Code 06~22
 - Practice 5: GRU+attention 번역(seq2seq) — "왜 RNN이 아니라 Transformer인가" 근거
 - Lecture 3: 경사하강법 학습률 α — 학습률 변경 근거
-- 강의 PDF는 claude.ai 프로젝트에만 있음. 필요하면 사용자에게 PDF를 이 폴더 밖(예: `D:\Deeplearning\lectures`)에 두도록 요청해서 읽을 것
+- **강의 PDF는 `lectures/` 폴더에 있음** (`.gitignore`로 GitHub 제외). 목록은 `lectures/README.md`. 근거를 댈 때는 추측하지 말고 해당 PDF를 직접 열어 확인할 것. 폴더가 없으면(새 컴퓨터 등) 사용자에게 `ko-en-transformer-lectures.zip`을 저장소 루트에 풀어 달라고 요청
 
 ## 현재 상태 (12/19 02시 기준, 전체 약 50%)
 - 완료: GitHub 구성, 환경, 전처리 실행, model.py, train.py, 학습률 확인. 보고서 (1)~(4) 재료는 decision_log에 있음

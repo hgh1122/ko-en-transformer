@@ -1,0 +1,11 @@
+group	ko	ref	hyp	sentence_bleu
+best	저는 디지털 카메라 키트 제품을 소개하려고 합니다.	I would like to introduce a digital camera kit product.	I would like to introduce a digital camera kit product.	100.0
+best	>같이 가보자~	>Let's go together~	>Let's go together~	100.0
+best	>앉으시죠.	>Have a seat.	>Have a seat.	100.0
+best	보내주신 제안서를 확인한 후 연락드립니다.	I'm contacting you after checking the proposal you sent me.	I'm contacting you after checking the proposal you sent me.	100.0
+best	>내가 들었어.	>I heard it.	>I heard it.	100.0
+worst	제 제품이 준비되었나요?	I hope you are ready with my products.	Are the product prepare?	0.0
+worst	신나서 그래!	I'm so excited.	It's because I was in my disa!	0.0
+worst	언니...	Ji-hyo…	Somewho...	0.0
+worst	배터리 전기 자동차는 방전 주기가 더 짧습니다.	While battery-electric cars has smaller discharge cycles	Electric vehicles are added a batter electric kitchen.	0.0
+worst	너 이 자식아!	You liar.	You're so meal!	0.0

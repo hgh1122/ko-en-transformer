@@ -3,6 +3,9 @@ data/
 checkpoints/
 *.pt
 
+# 강의자료 (교수님 수업 자료, 공개 저장소에 올리지 않음)
+lectures/
+
 # 가상환경 (컴퓨터마다 따로 만듦)
 .venv/
 

@@ -3,7 +3,7 @@ prepare_data.py - 공통 전처리 (모든 실험에서 한 번만 실행)
 보고서: (2) 데이터 전처리
 
 할 일
-  1. 데이터셋 불러오기 (전체에서 seed 고정 무작위 추출)
+  1. 데이터셋 불러오기 (전체에서 seed 고정 무작위 추출, 행마다 ko/en 방향 맞춤)
   2. 기본 정제 (NFC 정규화, 1글자 이하·언어 섞임·중복 제거)
   3. 길이 분포 기록 -> 언어별 p95(글자 수)로 길이 제한
   4. val / test 고정, train 30만 저장
@@ -35,31 +35,26 @@ RES_DIR = os.path.join("results", "data")
 SPECIALS = ["<pad>", "<unk>", "<bos>", "<eos>"]   # PAD=0, UNK=1, BOS=2, EOS=3 (Practice 7과 같은 순서)
 
 HANGUL = re.compile(r"[가-힣]")
-LATIN = re.compile(r"[A-Za-z]")
 
 
 # ---------- 1. 불러오기 ----------
-def detect_columns(row):
-    """첫 행에서 한글이 있는 열 = ko, 영문만 있는 열 = en"""
-    ko_col = en_col = None
-    for k, v in row.items():
-        if not isinstance(v, str):
-            continue
-        if HANGUL.search(v) and ko_col is None:
-            ko_col = k
-        elif LATIN.search(v) and en_col is None:
-            en_col = k
-    if ko_col is None or en_col is None:
-        raise ValueError(f"한국어/영어 열을 찾지 못함: {row}")
-    return ko_col, en_col
+DATASET = "nayohan/025_daily_translation"   # AIHub 025 일상생활 및 구어체 한-영 (수업 지정 12m 통합본의 하위 데이터셋)
 
 
 def load_raw():
-    ds = load_dataset("nayohan/aihub-en-ko-translation-12m", split="train")
-    ko_col, en_col = detect_columns(ds[0])
-    print(f"전체 {len(ds):,}쌍 / 열 {ds.column_names} -> ko='{ko_col}', en='{en_col}'")
+    """행마다 원문 언어(source)가 en 또는 ko -> (ko, en) 순서로 맞춤. 번역문은 사람 번역(target_text) 사용"""
+    ds = load_dataset(DATASET, split="train")
+    print(f"전체 {len(ds):,}쌍 / 열 {ds.column_names}")
     ds = ds.shuffle(seed=SEED).select(range(N_RAW))
-    return list(zip(ds[ko_col], ds[en_col]))     # [(ko, en), ...]
+    pairs, direction = [], Counter()
+    for src_lang, src_text, tgt_text in zip(ds["source"], ds["source_text"], ds["target_text"]):
+        direction[src_lang] += 1
+        if src_lang == "ko":
+            pairs.append((src_text, tgt_text))       # 원문 한국어 -> (ko, en)
+        elif src_lang == "en":
+            pairs.append((tgt_text, src_text))       # 원문 영어   -> (ko, en)
+    print("원문 언어 분포:", dict(direction))
+    return pairs, dict(direction)
 
 
 # ---------- 2. 기본 정제 ----------
@@ -157,8 +152,10 @@ def main():
     os.makedirs(RES_DIR, exist_ok=True)
     stats = {"seed": SEED}
 
-    raw = load_raw()
+    raw, direction = load_raw()
+    stats["dataset"] = DATASET
     stats["n_raw"] = len(raw)
+    stats["source_language"] = direction
 
     cleaned, drop = clean(raw)
     stats["n_after_clean"] = len(cleaned)
